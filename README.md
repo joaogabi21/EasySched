@@ -2,13 +2,13 @@
 
 Aplicação web full-stack para organização de rotina, agendamento de atividades, configuração de lembretes e acompanhamento de métricas de produtividade por categoria e status.
 
-Na **Etapa 07**, o projeto passou a contar com **persistência real em banco de dados relacional (SQLite)**, modelagem de entidades relacionadas (`1:N`), camada de repositórios desacoplada da API REST, validação de integridade referencial e tratamento padronizado de erros de persistência.
+Na **Etapa 08**, o front-end foi reestruturado em **React (com Vite)**, consolidando a jornada completa de CRUD (`consultar → visualizar → criar → editar → excluir`) integrada à API REST e ao banco de dados relacional SQLite implementados nas etapas anteriores.
 
 ---
 
 ## Tecnologias Utilizadas
 
-* **Front-end:** HTML5, CSS3 e JavaScript (ES6+ Modules com `Fetch API`).
+* **Front-end:** React 18, Vite, CSS3 e `Fetch API`.
 * **Back-end:** Node.js, Express e CORS.
 * **Banco de Dados:** SQLite (`sqlite3` + interface assíncrona `sqlite`).
 * **Testes e Documentação:** REST Client (`docs/requisicoes.http`) e especificações técnicas em Markdown (`docs/`).
@@ -19,60 +19,44 @@ Na **Etapa 07**, o projeto passou a contar com **persistência real em banco de 
 
 ```text
 EasySched/
-├── client/                               # Interface Web
-│   ├── principal.html                    # Dashboard, resumo diário e cronograma
-│   ├── atividade.html                    # Formulário de criação e edição de atividades
-│   ├── relatorio.html                    # Relatórios de horas por categoria e status
-│   ├── style.css                         # Estilização global da aplicação
-│   └── js/
-│       ├── api.js                        # Camada de comunicação HTTP com a API REST
-│       ├── principal.js                  # Lógica e renderização da tela principal
-│       ├── atividade.js                  # Carga dinâmica de categorias e envio do formulário
-│       └── relatorio.js                  # Filtros de período e consolidação de indicadores
-├── server/                               # Servidor API REST + Persistência
+├── client/                               # Aplicação Front-end em React + Vite
+│   ├── index.html                        # HTML base da SPA
+│   ├── package.json                      # Dependências e scripts do front-end
+│   ├── vite.config.js                    # Configuração do Vite (porta 5500)
+│   └── src/
+│       ├── main.jsx                      # Ponto de entrada React
+│       ├── index.css                     # Estilos globais da aplicação
+│       ├── App.jsx                       # Gerenciamento de estado e jornada CRUD
+│       ├── services/
+│       │   └── api.js                    # Comunicação HTTP com a API REST
+│       └── components/
+│           ├── Header.jsx                # Cabeçalho e navegação entre abas
+│           ├── FeedbackBanner.jsx        # Estados de carregamento, erro e sucesso
+│           ├── StatusBadge.jsx           # Badges reutilizáveis de status e categoria
+│           ├── ResumoCards.jsx           # Painel de métricas gerais
+│           ├── AtividadeCard.jsx         # Card de atividade com ações CRUD
+│           ├── AtividadeDetalhesModal.jsx# Modal de visualização detalhada (GET /:id)
+│           ├── AtividadeForm.jsx         # Formulário controlado (criação e edição)
+│           └── RelatorioView.jsx         # Relatórios por categoria e status
+├── server/                               # Servidor API REST + Persistência SQLite
 │   ├── database/
-│   │   ├── schema.sql                    # Script DDL de criação das tabelas e carga inicial
-│   │   ├── connection.js                 # Gerenciamento da conexão SQLite e ativação de FKs
-│   │   └── easysched.db                  # Arquivo do banco gerado em runtime (ignorado no Git)
+│   │   ├── schema.sql                    # Script DDL de criação das tabelas e seed
+│   │   ├── connection.js                 # Gerenciamento da conexão SQLite
+│   │   └── easysched.db                  # Banco local gerado em runtime (ignorado no Git)
 │   ├── repositories/
-│   │   ├── categoriaRepository.js        # Consultas SQL da entidade Categorias
-│   │   └── atividadeRepository.js        # Consultas SQL (CRUD com INNER JOIN) de Atividades
+│   │   ├── categoriaRepository.js        # Persistência de Categorias
+│   │   └── atividadeRepository.js        # Persistência CRUD (com JOIN) de Atividades
 │   ├── routes/
 │   │   ├── categorias.js                 # Endpoints REST /api/categorias
 │   │   └── atividades.js                 # Endpoints REST /api/atividades
 │   ├── package.json                      # Dependências e scripts do servidor
-│   └── server.js                         # Inicialização do Express e tratamento global de erros
+│   └── server.js                         # Inicialização do Express e tratamento de erros
 └── docs/
     ├── etapa-06.md                       # Documentação da Etapa 06 (API REST)
-    ├── etapa-07.md                       # Documentação da Etapa 07 (Persistência e Modelo Relacional)
+    ├── etapa-07.md                       # Documentação da Etapa 07 (Persistência SQLite)
+    ├── etapa-08.md                       # Documentação da Etapa 08 (Front-end React)
     └── requisicoes.http                  # Coleção de requisições de teste (REST Client)
 ```
-
----
-
-## Modelo de Dados e Persistência
-
-O banco de dados relacional SQLite estrutura duas entidades relacionadas em cardinalidade **1:N**:
-
-* **`categorias` (1):** Armazena as áreas de classificação (`id`, `slug`, `nome`, `cor`), inicializadas automaticamente com *Estudos*, *Trabalho*, *Saúde* e *Lazer*.
-* **`atividades` (N):** Armazena os compromissos e lembretes (`id`, `titulo`, `descricao`, `data`, `hora_inicio`, `hora_fim`, `status`, `ativar_lembrete`, `antecedencia`, `canal_alerta`, `categoria_id`, `criado_em`).
-* **Integridade Referencial:** A coluna `categoria_id` referencia `categorias(id)` com `FOREIGN KEY ... ON DELETE RESTRICT`, impedindo vínculos com categorias inexistentes ou a remoção de categorias em uso.
-
----
-
-## Endpoints da API REST
-
-**Base URL:** `http://localhost:3000/api`
-
-| Método | Endpoint | Descrição | Códigos HTTP |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/categorias` | Lista todas as categorias cadastradas no banco. | `200` |
-| `POST` | `/categorias` | Cadastra uma nova categoria. | `201`, `400` |
-| `GET` | `/atividades` | Lista todas as atividades com dados da categoria (`JOIN`). | `200` |
-| `GET` | `/atividades/:id` | Consulta uma atividade específica pelo `id`. | `200`, `404` |
-| `POST` | `/atividades` | Valida e persiste uma nova atividade. | `201`, `400` |
-| `PUT` | `/atividades/:id` | Valida e atualiza uma atividade existente. | `200`, `400`, `404` |
-| `DELETE` | `/atividades/:id` | Exclui uma atividade do banco pelo `id`. | `200`, `404` |
 
 ---
 
@@ -83,29 +67,31 @@ O banco de dados relacional SQLite estrutura duas entidades relacionadas em card
 
 ### 1. Clonar o repositório
 ```bash
-git clone https://github.com/joaogabi21/EasySched.git
+git clone [https://github.com/joaogabi21/EasySched.git](https://github.com/joaogabi21/EasySched.git)
 cd EasySched
 ```
 
-### 2. Iniciar o servidor Back-end e o Banco SQLite
+### 2. Iniciar o servidor Back-end e o Banco SQLite (Terminal 1)
 ```bash
 cd server
 npm install
 npm start
 ```
-Na primeira execução, o servidor cria automaticamente o arquivo `server/database/easysched.db`, executa o script `server/database/schema.sql` e inicia a API em `http://localhost:3000/api/atividades`.
+A API iniciará em `http://localhost:3000/api/atividades` e criará automaticamente o banco `server/database/easysched.db`.
 
-### 3. Executar o Front-end
-Em um segundo terminal (na raiz do projeto), sirva a pasta `client/` ou utilize a extensão **Live Server** no VS Code:
+### 3. Iniciar a aplicação Front-end React (Terminal 2)
 ```bash
-npx serve client -l 5500
+cd client
+npm install
+npm run dev
 ```
-Acesse `http://localhost:5500/principal.html` no navegador.
+Acesse **`http://localhost:5500`** no navegador.
 
 ---
 
-## Documentação e Testes
+## Documentação das Etapas
 
-* **Modelo do Banco, Entidades e Exemplos CRUD:** Consulte [`docs/etapa-07.md`](docs/etapa-07.md).
-* **Especificação da API REST:** Consulte [`docs/etapa-06.md`](docs/etapa-06.md).
-* **Testes de Endpoints:** Abra [`docs/requisicoes.http`](docs/requisicoes.http) no VS Code com a extensão **REST Client** instalada para executar as requisições de consulta, criação, atualização, exclusão e validação de erros.
+* **Etapa 08 (Aplicação com Framework Front-End):** [`docs/etapa-08.md`](docs/etapa-08.md)
+* **Etapa 07 (Persistência e Modelo Relacional):** [`docs/etapa-07.md`](docs/etapa-07.md)
+* **Etapa 06 (API REST):** [`docs/etapa-06.md`](docs/etapa-06.md)
+* **Coleção de Testes HTTP:** [`docs/requisicoes.http`](docs/requisicoes.http)
