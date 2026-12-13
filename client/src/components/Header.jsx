@@ -3,7 +3,7 @@ export default function Header({ abaAtiva, onTrocarAba, totalAtividades }) {
     <header className="app-header">
       <div>
         <h1>EasySched</h1>
-        <small>Cronograma e Lembretes • {totalAtividades} atividade(s) registrada(s)</small>
+        <small>Cronograma e Lembretes</small>
       </div>
 
       <nav className="nav-tabs" aria-label="Navegação principal">
