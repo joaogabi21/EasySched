@@ -3,7 +3,6 @@ import { StatusBadge, CategoriaBadge } from './StatusBadge.jsx';
 export default function AtividadeCard({
   atividade,
   corCategoria,
-  onVisualizar,
   onEditar,
   onExcluir,
   onAlternarStatus,
@@ -36,27 +35,25 @@ export default function AtividadeCard({
 
         <div className="card-meta">
           <span>
-            <strong>Data:</strong> {atividade.data} ({atividade.horaInicio} às {atividade.horaFim})
+            <strong>Data:</strong> {atividade.data}
           </span>
-          {atividade.descricao && <span>{atividade.descricao}</span>}
-          {atividade.ativarLembrete && (
-            <span>
-              <strong>Lembrete:</strong> {atividade.antecedencia} min antes ({atividade.canalAlerta})
-            </span>
-          )}
+          <span>
+            <strong>Horário:</strong> {atividade.horaInicio} até {atividade.horaFim}
+          </span>
+          <span>
+            <strong>Descrição:</strong>{' '}
+            {atividade.descricao ? atividade.descricao : 'Sem descrição adicional.'}
+          </span>
+          <span>
+            <strong>Lembrete:</strong>{' '}
+            {atividade.ativarLembrete
+              ? `Ativo (${atividade.antecedencia} min antes via ${atividade.canalAlerta})`
+              : 'Desativado'}
+          </span>
         </div>
       </div>
 
       <div className="card-acoes">
-        <button
-          type="button"
-          className="btn btn-secundario"
-          onClick={() => onVisualizar(atividade.id)}
-          disabled={processando}
-        >
-          Visualizar
-        </button>
-
         <button
           type="button"
           className="btn btn-primario"

@@ -96,7 +96,7 @@ export default function AtividadeForm({
 
   return (
     <section className="form-card">
-      <h2>{atividadeEmEdicao ? `Editar Atividade #${atividadeEmEdicao.id}` : 'Cadastrar Nova Atividade'}</h2>
+      <h2>{atividadeEmEdicao ? `Editar Atividade` : 'Cadastrar Nova Atividade'}</h2>
 
       <FeedbackBanner erro={erroValidacao} />
 

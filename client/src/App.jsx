@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   listarAtividades,
   listarCategorias,
-  buscarAtividadePorId,
   criarAtividade,
   atualizarAtividade,
   excluirAtividade
@@ -12,7 +11,6 @@ import Header from './components/Header.jsx';
 import FeedbackBanner from './components/FeedbackBanner.jsx';
 import ResumoCards from './components/ResumoCards.jsx';
 import AtividadeCard from './components/AtividadeCard.jsx';
-import AtividadeDetalhesModal from './components/AtividadeDetalhesModal.jsx';
 import AtividadeForm from './components/AtividadeForm.jsx';
 import RelatorioView from './components/RelatorioView.jsx';
 
@@ -24,13 +22,11 @@ export default function App() {
   // Estados de carregamento, feedback e erros
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
-  const [carregandoDetalhes, setCarregandoDetalhes] = useState(false);
   const [erro, setErro] = useState('');
   const [sucesso, setSucesso] = useState('');
 
-  // Estados de navegação e jornada CRUD
+  // Estados de navegação e edição
   const [abaAtiva, setAbaAtiva] = useState('cronograma');
-  const [atividadeVisualizada, setAtividadeVisualizada] = useState(null);
   const [atividadeEmEdicao, setAtividadeEmEdicao] = useState(null);
 
   // Estados de filtros do cronograma
@@ -49,7 +45,9 @@ export default function App() {
       setAtividades(listaAtividades);
       setCategorias(listaCategorias);
     } catch (err) {
-      setErro(`Falha ao comunicar com a API (${err.message}). Verifique se o servidor está ativo na porta 3000.`);
+      setErro(
+        `Falha ao comunicar com a API (${err.message}). Verifique se o servidor está ativo na porta 3000.`
+      );
     } finally {
       setCarregando(false);
     }
@@ -80,28 +78,14 @@ export default function App() {
     });
   }, [atividades, busca, filtroCategoria, filtroStatus]);
 
-  // 1. VISUALIZAR (GET /api/atividades/:id)
-  async function handleVisualizar(id) {
-    setCarregandoDetalhes(true);
-    setErro('');
-    try {
-      const detalhes = await buscarAtividadePorId(id);
-      setAtividadeVisualizada(detalhes);
-    } catch (err) {
-      setErro(`Não foi possível carregar os detalhes: ${err.message}`);
-    } finally {
-      setCarregandoDetalhes(false);
-    }
-  }
-
-  // 2. PREPARAR EDIÇÃO
+  // PREPARAR EDIÇÃO
   function handleIniciarEdicao(atividade) {
     setAtividadeEmEdicao(atividade);
     setSucesso('');
     setAbaAtiva('formulario');
   }
 
-  // 3. CRIAR (POST) ou EDITAR (PUT) + Atualização imediata da UI
+  // CRIAR (POST) ou EDITAR (PUT) + Atualização imediata da UI
   async function handleSalvarAtividade(payload, idEdicao) {
     setSalvando(true);
     setErro('');
@@ -124,7 +108,7 @@ export default function App() {
     }
   }
 
-  // 4. ALTERNAR STATUS RÁPIDO (PUT)
+  // ALTERNAR STATUS RÁPIDO (PUT)
   async function handleAlternarStatus(atividade, novoStatus) {
     setSalvando(true);
     setErro('');
@@ -154,7 +138,7 @@ export default function App() {
     }
   }
 
-  // 5. EXCLUIR (DELETE) + Atualização imediata da UI
+  // EXCLUIR (DELETE) + Atualização imediata da UI
   async function handleExcluir(atividade) {
     const confirmou = window.confirm(
       `Deseja realmente excluir a atividade "${atividade.titulo}"?`
@@ -264,7 +248,6 @@ export default function App() {
                     key={atividade.id}
                     atividade={atividade}
                     corCategoria={mapaCoresCategoria[atividade.categoria]}
-                    onVisualizar={handleVisualizar}
                     onEditar={handleIniciarEdicao}
                     onExcluir={handleExcluir}
                     onAlternarStatus={handleAlternarStatus}
@@ -293,17 +276,6 @@ export default function App() {
           <RelatorioView atividades={atividades} categorias={categorias} />
         )}
       </main>
-
-      <AtividadeDetalhesModal
-        atividade={atividadeVisualizada}
-        corCategoria={
-          atividadeVisualizada ? mapaCoresCategoria[atividadeVisualizada.categoria] : undefined
-        }
-        carregando={carregandoDetalhes}
-        onFechar={() => setAtividadeVisualizada(null)}
-        onEditar={handleIniciarEdicao}
-        onExcluir={handleExcluir}
-      />
     </div>
   );
 }
