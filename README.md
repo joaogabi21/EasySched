@@ -35,7 +35,6 @@ EasySched/
 │           ├── StatusBadge.jsx           # Badges reutilizáveis de status e categoria
 │           ├── ResumoCards.jsx           # Painel de métricas gerais
 │           ├── AtividadeCard.jsx         # Card de atividade com ações CRUD
-│           ├── AtividadeDetalhesModal.jsx# Modal de visualização detalhada (GET /:id)
 │           ├── AtividadeForm.jsx         # Formulário controlado (criação e edição)
 │           └── RelatorioView.jsx         # Relatórios por categoria e status
 ├── server/                               # Servidor API REST + Persistência SQLite
