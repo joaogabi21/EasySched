@@ -44,7 +44,6 @@ client/
         ├── StatusBadge.jsx                       # Badges reutilizáveis de status e categoria
         ├── ResumoCards.jsx                       # Indicadores quantitativos e carga horária planejada
         ├── AtividadeCard.jsx                     # Card individual com ações rápidas de CRUD
-        ├── AtividadeDetalhesModal.jsx            # Modal para visualização detalhada (GET /:id)
         ├── AtividadeForm.jsx                     # Formulário controlado reutilizado para criação e edição
         └── RelatorioView.jsx                     # Consolidação de tempo por categoria e status
 ```
